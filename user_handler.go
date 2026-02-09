@@ -56,3 +56,25 @@ func register_handler(s *state, cmd command) error {
 	log.Printf("User %s registered successfully", username)
 	return nil
 }
+
+func reset_handler(s *state, cmd command) error {
+	if err := s.db.DeleteAllUsers(context.Background()); err != nil {
+		return fmt.Errorf("error deleting all users: %v", err)
+	}
+	return nil
+}
+
+func users_handler(s *state, cmd command) error {
+	users, err := s.db.GetAllUsers(context.Background())
+	if err != nil {
+		return fmt.Errorf("error getting all users: %v", err)
+	}
+	for _, user := range users {
+		if user.Name == s.cfg.CurrentUserName {
+			fmt.Printf("* %s (current)\n", user.Name)
+		} else {
+			fmt.Printf("* %s\n", user.Name)
+		}
+	}
+	return nil
+}

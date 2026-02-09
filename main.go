@@ -38,11 +38,15 @@ func main() {
 		handlers: map[string]func(*state, command) error{
 			"login":    login_handler,
 			"register": register_handler,
+			"reset":    reset_handler,
+			"users":    users_handler,
 		},
 	}
 
 	cmds.register("login", login_handler)
 	cmds.register("register", register_handler)
+	cmds.register("reset", reset_handler)
+	cmds.register("users", users_handler)
 	args := os.Args[1:]
 
 	cmd := command{
