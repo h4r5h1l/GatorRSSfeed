@@ -1,9 +1,13 @@
 package main
 
 import (
+	"database/sql"
 	"fmt"
-	"github.com/h4r5h1l/GatorRSSfeed/internal/config"
 	"os"
+
+	"github.com/h4r5h1l/GatorRSSfeed/internal/config"
+	"github.com/h4r5h1l/GatorRSSfeed/internal/database"
+	_ "github.com/lib/pq"
 )
 
 func main() {
@@ -11,20 +15,34 @@ func main() {
 		fmt.Println("Error: no command provided")
 		os.Exit(1)
 	}
+	// Read database URL and current user from config
 	cfg, err := config.ReadConfig()
 	if err != nil {
 		fmt.Printf("Error reading config: %v\n", err)
 		return
 	}
-	s := &state{cfg: &cfg}
+
+	// Connect to the database
+	db, err := sql.Open("postgres", cfg.DBurl)
+	if err != nil {
+		fmt.Printf("Error connecting to database: %v\n", err)
+		return
+	}
+	defer db.Close()
+
+	q := database.New(db)
+
+	s := &state{cfg: &cfg, db: q}
 
 	cmds := commands{
 		handlers: map[string]func(*state, command) error{
-			"login": login,
+			"login":    login_handler,
+			"register": register_handler,
 		},
 	}
 
-	cmds.register("login", login)
+	cmds.register("login", login_handler)
+	cmds.register("register", register_handler)
 	args := os.Args[1:]
 
 	cmd := command{
