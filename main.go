@@ -36,13 +36,15 @@ func main() {
 
 	cmds := commands{
 		handlers: map[string]func(*state, command) error{
-			"login":    login_handler,
-			"register": register_handler,
-			"reset":    reset_handler,
-			"users":    users_handler,
-			"agg":      agg_handler,
-			"addfeed":  add_feed_handler,
-			"feeds":    feeds_handler,
+			"login":     login_handler,
+			"register":  register_handler,
+			"reset":     reset_handler,
+			"users":     users_handler,
+			"agg":       agg_handler,
+			"addfeed":   add_feed_handler,
+			"feeds":     feeds_handler,
+			"follow":    follow_handler,
+			"following": following_handler,
 		},
 	}
 
@@ -53,8 +55,10 @@ func main() {
 	cmds.register("agg", agg_handler)
 	cmds.register("addfeed", add_feed_handler)
 	cmds.register("feeds", feeds_handler)
-	args := os.Args[1:]
+	cmds.register("follow", follow_handler)
+	cmds.register("following", following_handler)
 
+	args := os.Args[1:]
 	cmd := command{
 		Name: args[0],
 		Args: args[1:],
