@@ -40,6 +40,9 @@ func main() {
 			"register": register_handler,
 			"reset":    reset_handler,
 			"users":    users_handler,
+			"agg":      agg_handler,
+			"addfeed":  add_feed_handler,
+			"feeds":    feeds_handler,
 		},
 	}
 
@@ -47,6 +50,9 @@ func main() {
 	cmds.register("register", register_handler)
 	cmds.register("reset", reset_handler)
 	cmds.register("users", users_handler)
+	cmds.register("agg", agg_handler)
+	cmds.register("addfeed", add_feed_handler)
+	cmds.register("feeds", feeds_handler)
 	args := os.Args[1:]
 
 	cmd := command{
