@@ -34,9 +34,10 @@ func Commands() *commands {
 	cmds.register("reset", reset_handler)
 	cmds.register("users", users_handler)
 	cmds.register("agg", agg_handler)
-	cmds.register("addfeed", add_feed_handler)
+	cmds.register("addfeed", middlewareLoggedIn(add_feed_handler))
 	cmds.register("feeds", feeds_handler)
-	cmds.register("follow", follow_handler)
-	cmds.register("following", following_handler)
+	cmds.register("follow", middlewareLoggedIn(follow_handler))
+	cmds.register("following", middlewareLoggedIn(following_handler))
+	cmds.register("unfollow", middlewareLoggedIn(unfollow_handler))
 	return cmds
 }
