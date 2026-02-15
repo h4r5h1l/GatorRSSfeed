@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"strconv"
 	"time"
 
 	"github.com/google/uuid"
@@ -120,5 +121,27 @@ func unfollow_handler(s *state, cmd command, currentUser database.User) error {
 	}
 
 	log.Printf("User %s has unfollowed feed %s", currentUser.Name, feed.Name)
+	return nil
+}
+
+func browse_handler(s *state, cmd command, currentUser database.User) error {
+	limit := 2
+	if len(cmd.Args) > 0 {
+		val, err := strconv.Atoi(cmd.Args[0])
+		if err != nil {
+			return fmt.Errorf("invalid number of posts: %v", err)
+		}
+		limit = val
+	}
+	posts, err := s.db.GetPostsForUserById(context.Background(), database.GetPostsForUserByIdParams{
+		UserID: currentUser.ID,
+		Limit:  int32(limit),
+	})
+	if err != nil {
+		return fmt.Errorf("error getting posts: %v", err)
+	}
+	for _, post := range posts {
+		fmt.Printf("- %s:\n %s on %s\n", post.Title, post.Description, post.PublishedAt)
+	}
 	return nil
 }

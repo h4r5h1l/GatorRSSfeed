@@ -5,10 +5,14 @@ import (
 	"database/sql"
 	"encoding/xml"
 	"fmt"
+	"github.com/google/uuid"
 	"html"
 	"io"
 	"net/http"
+	"strings"
 	"time"
+
+	"github.com/h4r5h1l/GatorRSSfeed/internal/database"
 )
 
 type RSSFeed struct {
@@ -84,8 +88,28 @@ func scrapeFeeds(s *state) error {
 		return fmt.Errorf("error fetching feed: %v", err)
 	}
 	if rssFeed != nil {
-		for _, item := range rssFeed.Channel.Item {
-			fmt.Printf("- %s \n", item.Title)
+		for i := range rssFeed.Channel.Item {
+			item := rssFeed.Channel.Item[i]
+			item.PubDate = html.UnescapeString(item.PubDate)
+			pubDate, err := time.Parse(time.RFC1123Z, item.PubDate)
+			if err != nil {
+				pubDate = time.Now()
+			}
+			item.PubDate = pubDate.Format(time.RFC3339)
+			_, err = s.db.CreatePost(context.Background(), database.CreatePostParams{
+				ID:          uuid.New(),
+				Title:       item.Title,
+				Url:         item.Link,
+				Description: item.Description,
+				PublishedAt: pubDate,
+				FeedID:      feed.ID,
+			})
+			if err != nil {
+				if strings.Contains(err.Error(), "duplicate key value violates unique constraint") {
+					continue
+				}
+				fmt.Printf("error creating post: %v\n", err)
+			}
 		}
 	}
 	return nil

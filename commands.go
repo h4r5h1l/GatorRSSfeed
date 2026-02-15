@@ -39,5 +39,6 @@ func Commands() *commands {
 	cmds.register("follow", middlewareLoggedIn(follow_handler))
 	cmds.register("following", middlewareLoggedIn(following_handler))
 	cmds.register("unfollow", middlewareLoggedIn(unfollow_handler))
+	cmds.register("browse", middlewareLoggedIn(browse_handler))
 	return cmds
 }
